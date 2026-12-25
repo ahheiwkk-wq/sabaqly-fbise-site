@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 9 FBISE - Sabaqly AI</title>
+  <script src="./assetssabaqly.js" defer></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem 4rem; }
+    .card { border: 1px solid #d4d4d8; border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+    textarea, input, button { width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid #a1a1aa; margin-top: 0.5rem; box-sizing: border-box; }
+    button { cursor: pointer; font-weight: 600; }
+    .ad-slot { border: 1px dashed #9ca3af; border-radius: 8px; padding: 0.75rem; margin: 0.75rem 0; text-align: center; background: #fafafa; font-size: 0.85rem; color: #52525b; }
+    pre { background: #f4f4f5; padding: 0.75rem; border-radius: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="monetag-top-banner" class="ad-slot" data-slot="MONETAG_SLOT_TOP_BANNER">MONETAG_SLOT_TOP_BANNER</div>
+  <h1>Class 9 (FBISE) Study Assistant</h1>
+  <p><a href="./index.html">Home</a> | <a href="./class10.html">Class 10</a></p>
+  <section class="card">
+    <input id="token9" type="password" placeholder="Supabase session JWT" />
+    <textarea id="prompt9" rows="4" placeholder="Ask a Class 9 FBISE question."></textarea>
+    <button id="ask9Btn" type="button">Ask Sabaqly AI</button>
+    <pre id="answer9">Waiting...</pre>
+  </section>
+  <div id="monetag-inline-native" class="ad-slot" data-slot="MONETAG_SLOT_INLINE_NATIVE">MONETAG_SLOT_INLINE_NATIVE</div>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("ask9Btn").addEventListener("click", async () => {
+        const out = document.getElementById("answer9");
+        try {
+          const token = document.getElementById("token9").value.trim();
+          const prompt = document.getElementById("prompt9").value.trim();
+          const data = await window.SabaqlyClient.askAi(prompt, "FBISE Class 9", token);
+          out.textContent = data.answer;
+        } catch (err) {
+          out.textContent = `Error: ${err.message}`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabaqly AI by FBISE Study Buddy</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="./assetssabaqly.js" defer></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem 4rem; line-height: 1.5; }
+    .card { border: 1px solid #d4d4d8; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    input, select, button { padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid #a1a1aa; }
+    button { cursor: pointer; font-weight: 600; }
+    .ad-slot { border: 1px dashed #9ca3af; border-radius: 8px; padding: 0.75rem; margin: 0.75rem 0; text-align: center; background: #fafafa; font-size: 0.85rem; color: #52525b; }
+    .sticky-ad { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #d4d4d8; padding: 0.5rem; text-align: center; z-index: 50; }
+    pre { background: #f4f4f5; padding: 0.75rem; border-radius: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="monetag-top-banner" class="ad-slot" data-slot="MONETAG_SLOT_TOP_BANNER">MONETAG_SLOT_TOP_BANNER</div>
+
+  <h1>Sabaqly AI by FBISE Study Buddy</h1>
+  <p>Currency: <strong>Rs.</strong> &bull; JazzCash &amp; EasyPaisa (min 300 Rs., 3% fee) &bull; Owner: <code>customeronwer@gmail.com</code></p>
+
+  <nav class="card row">
+    <a href="./index.html">Home</a>
+    <a href="./class9.html">Class 9 (FBISE)</a>
+    <a href="./class10.html">Class 10 (FBISE)</a>
+  </nav>
+
+  <section class="card">
+    <h2>Email OTP</h2>
+    <div class="row">
+      <input id="otpEmail" type="email" placeholder="student@example.com" />
+      <select id="otpPurpose">
+        <option value="signup">signup</option>
+        <option value="forgot_password">forgot_password</option>
+      </select>
+      <button id="sendOtpBtn" type="button">Send OTP</button>
+    </div>
+    <div style="margin-top:0.75rem;" class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-callback="onTurnstileSuccess"></div>
+    <pre id="otpStatus">Ready.</pre>
+  </section>
+
+  <section class="card">
+    <h2>Referral System</h2>
+    <div class="row">
+      <input id="myRefCode" type="text" placeholder="Your referral code (e.g. SAB-123)" />
+      <button id="copyRefBtn" type="button">Copy Invite Link</button>
+    </div>
+    <pre id="refStatus">Referral link ready.</pre>
+  </section>
+
+  <div id="monetag-inline-native" class="ad-slot" data-slot="MONETAG_SLOT_INLINE_NATIVE">MONETAG_SLOT_INLINE_NATIVE</div>
+
+  <section class="card">
+    <h2>Wallet Withdrawal (JazzCash / EasyPaisa)</h2>
+    <div class="row">
+      <input id="jwtToken" type="password" placeholder="Supabase session access token" style="min-width:240px;" />
+      <select id="withdrawMethod">
+        <option value="jazzcash">JazzCash</option>
+        <option value="easypaisa">EasyPaisa</option>
+        <option value="bank_coming_soon" disabled>Bank Transfer (Coming Soon)</option>
+      </select>
+      <input id="withdrawAccount" type="text" placeholder="03XXXXXXXXX" />
+      <input id="withdrawAmount" type="number" min="300" step="1" value="300" />
+      <button id="submitWithdrawBtn" type="button">Request Withdrawal</button>
+    </div>
+    <p id="feePreview">Amount: 300 Rs. | Fee (3%): 9 Rs. | Net Payout: 291 Rs.</p>
+    <pre id="withdrawStatus">Idle.</pre>
+  </section>
+
+  <section class="card">
+    <h2>Owner Admin Controls</h2>
+    <div class="row">
+      <input id="targetUserId" type="text" placeholder="Target user UUID" />
+      <input id="withdrawalId" type="text" placeholder="Withdrawal UUID" />
+      <button id="approveBtn" type="button">Approve</button>
+      <button id="rejectBtn" type="button">Reject &amp; Refund</button>
+      <button id="lockBtn" type="button">Lock User</button>
+      <button id="unlockBtn" type="button">Unlock User</button>
+    </div>
+    <pre id="adminStatus">Admin idle.</pre>
+  </section>
+
+  <div id="monetag-footer-sticky" class="sticky-ad" data-slot="MONETAG_SLOT_FOOTER_STICKY">MONETAG_SLOT_FOOTER_STICKY</div>
+
+  <script>
+    let latestTurnstileToken = "";
+    window.onTurnstileSuccess = (token) => { latestTurnstileToken = token; };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const amountInput = document.getElementById("withdrawAmount");
+      const previewEl = document.getElementById("feePreview");
+      const updatePreview = () => {
+        const p = window.SabaqlyClient.calcWithdrawalPreview(amountInput.value);
+        previewEl.textContent = p.valid ? p.label : `${p.label} (Minimum 300 Rs.)`;
+      };
+      amountInput.addEventListener("input", updatePreview);
+      updatePreview();
+
+      document.getElementById("copyRefBtn").addEventListener("click", async () => {
+        const code = document.getElementById("myRefCode").value.trim();
+        const link = window.SabaqlyClient.buildReferralLink(code);
+        try { await navigator.clipboard.writeText(link); } catch (_) {}
+        document.getElementById("refStatus").textContent = link;
+      });
+
+      document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+        const status = document.getElementById("otpStatus");
+        try {
+          const email = document.getElementById("otpEmail").value.trim();
+          const purpose = document.getElementById("otpPurpose").value;
+          const res = await window.SabaqlyClient.requestOtp(email, purpose, latestTurnstileToken);
+          status.textContent = JSON.stringify(res, null, 2);
+        } catch (err) {
+          status.textContent = `Error: ${err.message}`;
+        }
+      });
+
+      document.getElementById("submitWithdrawBtn").addEventListener("click", async () => {
+        const status = document.getElementById("withdrawStatus");
+        try {
+          const token = document.getElementById("jwtToken").value.trim();
+          const method = document.getElementById("withdrawMethod").value;
+          const acct = document.getElementById("withdrawAccount").value.trim();
+          const amt = Number(document.getElementById("withdrawAmount").value);
+          const res = await window.SabaqlyClient.withdraw(method, acct, amt, token);
+          status.textContent = JSON.stringify(res, null, 2);
+        } catch (err) {
+          status.textContent = `Error: ${err.message}`;
+        }
+      });
+
+      const runAdmin = async (payload) => {
+        const status = document.getElementById("adminStatus");
+        try {
+          const token = document.getElementById("jwtToken").value.trim();
+          const res = await window.SabaqlyClient.adminAction(payload, token);
+          status.textContent = JSON.stringify(res, null, 2);
+        } catch (err) {
+          status.textContent = `Error: ${err.message}`;
+        }
+      };
+
+      document.getElementById("approveBtn").addEventListener("click", () =>
+        runAdmin({ action: "approve", withdrawal_id: document.getElementById("withdrawalId").value.trim() }),
+      );
+      document.getElementById("rejectBtn").addEventListener("click", () =>
+        runAdmin({ action: "reject", withdrawal_id: document.getElementById("withdrawalId").value.trim() }),
+      );
+      document.getElementById("lockBtn").addEventListener("click", () =>
+        runAdmin({ action: "lock_user", target_user_id: document.getElementById("targetUserId").value.trim(), reason: "Manual owner lock" }),
+      );
+      document.getElementById("unlockBtn").addEventListener("click", () =>
+        runAdmin({ action: "unlock_user", target_user_id: document.getElementById("targetUserId").value.trim() }),
+      );
+    });
+  </script>
+</body>
+</html>
